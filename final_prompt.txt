@@ -1,0 +1,52 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: encode/httpx
+- Local repo: /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-opus-4.6_iq_0tsli/repo  (read & edit files here)
+- Docker container: bugbash-a633d0e2  (test here, repo mounted at /repo)
+
+## Problem Statement
+## Digest authentication broken after upgrade — servers keep rejecting credentials
+
+Hi, I just upgraded httpx to the latest version and my application that connects to an internal Apache server using digest authentication has completely stopped working.
+
+The server keeps responding with 401 Unauthorized even though my credentials are correct — nothing changed on the server side and I haven't changed my code at all. I'm just doing the standard `httpx.DigestAuth(username=..., password=...)` setup that has worked for months.
+
+I rolled back to the previous version and everything works again immediately, so it's definitely something in the new version.
+
+The weird thing is that I can see the client IS sending an Authorization header back to the server after the initial 401 challenge, but the server just rejects it. It's like the credentials are being encoded differently or something. I captured the traffic with Wireshark and the authorization response value looks completely different from what it used to be — it's much longer now for some reason.
+
+My server's authentication setup is pretty basic — it's a standard Apache config with `AuthType Digest` and doesn't specify a lot of extra options. It's been working fine for years with other HTTP clients too.
+
+I'm wondering if maybe there's some kind of encoding or hashing change that happened? Or maybe a dependency updated and changed how things are computed under the hood? I'm on Python 3.11 on Ubuntu 22.04 if that matters.
+
+This is blocking our deployment pipeline because all our internal API calls go through this digest-authenticated proxy. Would really appreciate any help figuring out what changed.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-a633d0e2 bash -c "cd /repo && pip install -e '.[testing]' && pip install pytest httpcore anyio"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-opus-4.6_iq_0tsli/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-a633d0e2 bash -c "cd /repo && python3 -m pytest tests/test_auth.py::test_digest_auth_rfc_2069 tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-opus-4.6_iq_0tsli/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-opus-4.6_iq_0tsli/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-a633d0e2 bash -c "cd /repo && python3 -m pytest tests/test_auth.py::test_digest_auth_rfc_2069 tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-opus-4.6_iq_0tsli/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
