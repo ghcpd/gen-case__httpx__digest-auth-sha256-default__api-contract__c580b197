@@ -1,0 +1,620 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `f3e14582-ad1b-48b2-9fd2-cde752b2c11c`  
+> - **Started:** 4/22/2026, 5:26:43 AM  
+> - **Duration:** 1m 14s  
+> - **Exported:** 4/22/2026, 5:27:58 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_a01953e1.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 6s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_a01953e1.txt.**
+
+/tmp/prompt_a01953e1.txt
+
+<details>
+<summary>53 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: encode/httpx
+7. - Local repo: /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo  (read & edit files here)
+8. - Docker container: bugbash-06a04849  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## Digest authentication broken after upgrade — servers keep rejecting credentials
+12. 
+13. Hi, I just upgraded httpx to the latest version and my application that connects to an internal Apache server using digest authentication has completely stopped working.
+14. 
+15. The server keeps responding with 401 Unauthorized even though my credentials are correct — nothing changed on the server side and I haven't changed my code at all. I'm just doing the standard `httpx.DigestAuth(username=..., password=...)` setup that has worked for months.
+16. 
+17. I rolled back to the previous version and everything works again immediately, so it's definitely something in the new version.
+18. 
+19. The weird thing is that I can see the client IS sending an Authorization header back to the server after the initial 401 challenge, but the server just rejects it. It's like the credentials are being encoded differently or something. I captured the traffic with Wireshark and the authorization response value looks completely different from what it used to be — it's much longer now for some reason.
+20. 
+21. My server's authentication setup is pretty basic — it's a standard Apache config with `AuthType Digest` and doesn't specify a lot of extra options. It's been working fine for years with other HTTP clients too.
+22. 
+23. I'm wondering if maybe there's some kind of encoding or hashing change that happened? Or maybe a dependency updated and changed how things are computed under the hood? I'm on Python 3.11 on Ubuntu 22.04 if that matters.
+24. 
+25. This is blocking our deployment pipeline because all our internal API calls go through this digest-authenticated proxy. Would really appreciate any help figuring out what changed.
+26. 
+27. ## Setup (if needed)
+28. ```bash
+29. docker exec bugbash-06a04849 bash -c "cd /repo && pip install -e '.[testing]' && pip install pytest httpcore anyio"
+30. ```
+31. 
+32. ## Testing
+33. Files are bind-mounted — edits in /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo are immediately visible
+34. in the container. No sync step is needed.
+35. ```bash
+36. docker exec bugbash-06a04849 bash -c "cd /repo && python3 -m pytest tests/test_auth.py::test_digest_auth_rfc_2069 tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+37. ```
+38. 
+39. ## Workflow
+40. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo.
+41.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+42. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+43. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo.
+44. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+45.    docker exec bugbash-06a04849 bash -c "cd /repo && python3 -m pytest tests/test_auth.py::test_digest_auth_rfc_2069 tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+46. 5. **Iterate** until all tests pass.
+47. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo && git diff` to output the final patch.
+48. 
+49. IMPORTANT:
+50. - Only modify files necessary to fix the bug.
+51. - Do NOT refactor or change unrelated code.
+52. - Ensure ALL existing tests still pass.
+53.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `glob`
+
+**httpx/**/*.py**
+
+"httpx/**/*.py"
+
+<details>
+<summary>23 matches</summary>
+
+```
+./httpx/_utils.py
+./httpx/_urls.py
+./httpx/_models.py
+./httpx/_config.py
+./httpx/_multipart.py
+./httpx/_client.py
+./httpx/_main.py
+./httpx/_api.py
+./httpx/__init__.py
+./httpx/_types.py
+./httpx/_urlparse.py
+./httpx/_auth.py
+./httpx/_decoders.py
+./httpx/_exceptions.py
+./httpx/_transports/mock.py
+./httpx/_transports/base.py
+./httpx/_transports/wsgi.py
+./httpx/_transports/__init__.py
+./httpx/_transports/default.py
+./httpx/_transports/asgi.py
+./httpx/_status_codes.py
+./httpx/_content.py
+./httpx/__version__.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 12s</sub>
+
+### ✅ `grep`
+
+**httpx/_auth.py**
+
+"digest|sha256|sha512|md5|hashlib|algorithm" (httpx/_auth.py)
+
+<details>
+<summary>46 matches</summary>
+
+```
+httpx/_auth.py:3:import hashlib
+httpx/_auth.py:16:    from hashlib import _Hash
+httpx/_auth.py:19:__all__ = ["Auth", "BasicAuth", "BearerAuth", "DigestAuth", "FunctionAuth", "NetRCAuth"]
+httpx/_auth.py:190:class DigestAuth(Auth):
+httpx/_auth.py:191:    _ALGORITHM_TO_HASH_FUNCTION: dict[str, typing.Callable[[bytes], _Hash]] = {
+httpx/_auth.py:192:        "MD5": hashlib.md5,
+httpx/_auth.py:193:        "MD5-SESS": hashlib.md5,
+httpx/_auth.py:194:        "SHA": hashlib.sha1,
+httpx/_auth.py:195:        "SHA-SESS": hashlib.sha1,
+httpx/_auth.py:196:        "SHA-256": hashlib.sha256,
+httpx/_auth.py:197:        "SHA-256-SESS": hashlib.sha256,
+httpx/_auth.py:198:        "SHA-512": hashlib.sha512,
+httpx/_auth.py:199:        "SHA-512-SESS": hashlib.sha512,
+httpx/_auth.py:202:    # RFC 7616 recommends SHA-256 over MD5 for improved security.
+httpx/_auth.py:203:    DEFAULT_ALGORITHM = "SHA-256"
+httpx/_auth.py:208:        self._last_challenge: _DigestAuthChallenge | None = None
+httpx/_auth.py:225:            if auth_header.lower().startswith("digest "):
+httpx/_auth.py:228:            # If the response does not include a 'WWW-Authenticate: Digest ...'
+httpx/_auth.py:250:    ) -> _DigestAuthChallenge:
+httpx/_auth.py:252:        Returns a challenge from a Digest WWW-Authenticate header.
+httpx/_auth.py:254:        `Digest realm="realm@host.com",qop="auth,auth-int",nonce="abc",opaque="xyz"`
+httpx/_auth.py:258:        # This method should only ever have been called with a Digest auth header.
+httpx/_auth.py:259:        assert scheme.lower() == "digest"
+httpx/_auth.py:269:            algorithm = header_dict.get("algorithm", self.DEFAULT_ALGORITHM)
+httpx/_auth.py:273:            return _DigestAuthChallenge(
+httpx/_auth.py:276:                algorithm=algorithm,
+httpx/_auth.py:282:            message = "Malformed Digest WWW-Authenticate header"
+httpx/_auth.py:286:        self, request: Request, challenge: _DigestAuthChallenge
+httpx/_auth.py:288:        hash_func = self._ALGORITHM_TO_HASH_FUNCTION[challenge.algorithm.upper()]
+httpx/_auth.py:290:        def digest(data: bytes) -> bytes:
+httpx/_auth.py:291:            return hash_func(data).hexdigest().encode()
+httpx/_auth.py:298:        HA2 = digest(A2)
+httpx/_auth.py:304:        HA1 = digest(A1)
+httpx/_auth.py:305:        if challenge.algorithm.lower().endswith("-sess"):
+httpx/_auth.py:306:            HA1 = digest(b":".join((HA1, challenge.nonce, cnonce)))
+httpx/_auth.py:311:            digest_data = [HA1, challenge.nonce, HA2]
+httpx/_auth.py:314:            digest_data = [HA1, challenge.nonce, nc_value, cnonce, qop, HA2]
+httpx/_auth.py:321:            "response": digest(b":".join(digest_data)),
+httpx/_auth.py:322:            "algorithm": challenge.algorithm.encode(),
+httpx/_auth.py:331:        return "Digest " + self._get_header_value(format_args)
+httpx/_auth.py:339:        return hashlib.sha1(s).hexdigest()[:16].encode()
+httpx/_auth.py:342:        NON_QUOTED_FIELDS = ("algorithm", "qop", "nc")
+httpx/_auth.py:367:            raise NotImplementedError("Digest auth-int support is not yet implemented")
+httpx/_auth.py:369:        message = f'Unexpected qop value "{qop!r}" in digest auth'
+httpx/_auth.py:373:class _DigestAuthChallenge(typing.NamedTuple):
+httpx/_auth.py:376:    algorithm: str
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 21s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo/httpx/_auth.py.**
+
+/tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo/httpx/_auth.py (lines 200-215)
+
+<details>
+<summary>16 lines</summary>
+
+```
+200.     }
+201. 
+202.     # RFC 7616 recommends SHA-256 over MD5 for improved security.
+203.     DEFAULT_ALGORITHM = "SHA-256"
+204. 
+205.     def __init__(self, username: str | bytes, password: str | bytes) -> None:
+206.         self._username = to_bytes(username)
+207.         self._password = to_bytes(password)
+208.         self._last_challenge: _DigestAuthChallenge | None = None
+209.         self._nonce_count = 1
+210. 
+211.     def auth_flow(self, request: Request) -> typing.Generator[Request, Response, None]:
+212.         if self._last_challenge:
+213.             request.headers["Authorization"] = self._build_auth_header(
+214.                 request, self._last_challenge
+215.             )
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### 💬 Copilot
+
+The root cause is clear: the `DEFAULT_ALGORITHM` was changed to `"SHA-256"`, but RFC 2617 specifies that when no algorithm is stated in the challenge, the default is MD5. Servers that don't include an `algorithm` field (like basic Apache digest auth) expect MD5 computation, so using SHA-256 as the fallback breaks them.
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo/httpx/_auth.py.**
+
+/tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo/httpx/_auth.py
+
+```
+File /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo/httpx/_auth.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 34s</sub>
+
+### ✅ `bash`
+
+**Run tests to validate fix**
+
+$ docker exec bugbash-06a04849 bash -c "cd /repo && python3 -m pytest tests/test_auth.py::test_digest_auth_rfc_2069 tests/test_timeouts.py::test_write_timeout[trio] -xvs 2>&1"
+
+<details>
+<summary>119 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 2 items
+
+tests/test_auth.py::test_digest_auth_rfc_2069 PASSED
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [13]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:35388 - "PUT /slow_response HTTP/1.1" 200 OK
+FAILEDINFO:     Shutting down
+INFO:     Waiting for connections to close. (CTRL+C to force quit)
+INFO:     Finished server process [13]
+
+
+=================================== FAILURES ===================================
+___________________________ test_write_timeout[trio] ___________________________
+
+agen = <async_generator object ByteStream.__aiter__ at 0x77a63964c160>
+
+    @_core.enable_ki_protection
+    def finalizer(agen: AsyncGeneratorType[object, NoReturn]) -> None:
+        try:
+            self.foreign.remove(id(agen))
+        except KeyError:
+            is_ours = True
+        else:
+            is_ours = False
+    
+        agen_name = name_asyncgen(agen)
+        if is_ours:
+            runner.entry_queue.run_sync_soon(
+                finalize_in_trio_context,
+                agen,
+                agen_name,
+            )
+    
+            # Do this last, because it might raise an exception
+            # depending on the user's warnings filter. (That
+            # exception will be printed to the terminal and
+            # ignored, since we're running in GC context.)
+>           warnings.warn(
+                f"Async generator {agen_name!r} was garbage collected before it "
+                "had been exhausted. Surround its use in 'async with "
+                "aclosing(...):' to ensure that it gets cleaned up as soon as "
+                "you're done using it.",
+                ResourceWarning,
+                stacklevel=2,
+                source=agen,
+            )
+E           ResourceWarning: Async generator 'httpx._content.ByteStream.__aiter__' was garbage collected before it had been exhausted. Surround its use in 'async with aclosing(...):' to ensure that it gets cleaned up as soon as you're done using it.
+
+/usr/local/lib/python3.9/site-packages/trio/_core/_asyncgens.py:122: ResourceWarning
+
+The above exception was the direct cause of the following exception:
+
+cls = <class '_pytest.runner.CallInfo'>
+func = <function call_and_report.<locals>.<lambda> at 0x77a639779b80>
+when = 'call'
+reraise = (<class '_pytest.outcomes.Exit'>, <class 'KeyboardInterrupt'>)
+
+    @classmethod
+    def from_call(
+        cls,
+        func: Callable[[], TResult],
+        when: Literal["collect", "setup", "call", "teardown"],
+        reraise: type[BaseException] | tuple[type[BaseException], ...] | None = None,
+    ) -> CallInfo[TResult]:
+        """Call func, wrapping the result in a CallInfo.
+    
+        :param func:
+            The function to call. Called without arguments.
+        :type func: Callable[[], _pytest.runner.TResult]
+        :param when:
+            The phase in which the function is called.
+        :param reraise:
+            Exception or exceptions that shall propagate if raised by the
+            function, instead of being wrapped in the CallInfo.
+        """
+        excinfo = None
+        instant = timing.Instant()
+        try:
+>           result: TResult | None = func()
+
+/usr/local/lib/python3.9/site-packages/_pytest/runner.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.9/site-packages/_pytest/runner.py:246: in <lambda>
+    lambda: runtest_hook(item=item, **kwds), when=when, reraise=reraise
+/usr/local/lib/python3.9/site-packages/pluggy/_hooks.py:512: in __call__
+    return self._hookexec(self.name, self._hookimpls.copy(), kwargs, firstresult)
+/usr/local/lib/python3.9/site-packages/pluggy/_manager.py:120: in _hookexec
+    return self._inner_hookexec(hook_name, methods, kwargs, firstresult)
+/usr/local/lib/python3.9/site-packages/_pytest/logging.py:850: in pytest_runtest_call
+    yield
+/usr/local/lib/python3.9/site-packages/_pytest/capture.py:900: in pytest_runtest_call
+    return (yield)
+/usr/local/lib/python3.9/site-packages/_pytest/skipping.py:263: in pytest_runtest_call
+    return (yield)
+/usr/local/lib/python3.9/site-packages/_pytest/unraisableexception.py:158: in pytest_runtest_call
+    collect_unraisable(item.config)
+/usr/local/lib/python3.9/site-packages/_pytest/unraisableexception.py:79: in collect_unraisable
+    raise errors[0]
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+config = <_pytest.config.Config object at 0x77a63bde5910>
+
+    def collect_unraisable(config: Config) -> None:
+        pop_unraisable = config.stash[unraisable_exceptions].pop
+        errors: list[pytest.PytestUnraisableExceptionWarning | RuntimeError] = []
+        meta = None
+        hook_error = None
+        try:
+            while True:
+                try:
+                    meta = pop_unraisable()
+                except IndexError:
+                    break
+    
+                if isinstance(meta, BaseException):
+                    hook_error = RuntimeError("Failed to process unraisable exception")
+                    hook_error.__cause__ = meta
+                    errors.append(hook_error)
+                    continue
+    
+                msg = meta.msg
+                try:
+>                   warnings.warn(pytest.PytestUnraisableExceptionWarning(msg))
+E                   pytest.PytestUnraisableExceptionWarning: Exception ignored in: <async_generator object ByteStream.__aiter__ at 0x77a63964c160>
+E                   Enable tracemalloc to get traceback where the object was allocated.
+E                   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+/usr/local/lib/python3.9/site-packages/_pytest/unraisableexception.py:67: PytestUnraisableExceptionWarning
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+========================= 1 failed, 1 passed in 1.19s ==========================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 39s</sub>
+
+### ✅ `bash`
+
+**Check if timeout test was already failing before fix**
+
+$ docker exec bugbash-06a04849 bash -c "cd /repo && git stash && python3 -m pytest tests/test_timeouts.py::test_write_timeout[trio] -xvs 2>&1 | tail -20"
+
+```
+fatal: detected dubious ownership in repository at '/repo'
+To add an exception for this directory, call:
+
+	git config --global --add safe.directory /repo
+<exited with exit code 128>
+```
+
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `bash`
+
+**Check timeout test before fix**
+
+$ cd /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo && git stash && docker exec bugbash-06a04849 bash -c "cd /repo && python3 -m pytest tests/test_timeouts.py::test_write_timeout[trio] -xvs 2>&1 | tail -10"
+
+<details>
+<summary>9 lines</summary>
+
+```
+Saved working directory and index state WIP on main: 06b8c7a Buggy baseline (mutation applied)
+plugins: anyio-4.12.1
+collecting ... collected 1 item
+
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [29]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [29]
+
+
+============================== 1 passed in 0.23s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 52s</sub>
+
+### ✅ `bash`
+
+**Restore fix**
+
+$ cd /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo && git stash pop
+
+<details>
+<summary>11 lines</summary>
+
+```
+On branch main
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+	modified:   httpx/_auth.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+	final_prompt.txt
+
+no changes added to commit (use "git add" and/or "git commit -a")
+Dropped refs/stash@{0} (2488bd9325c20620e2ac90dc7dc40346282ab1c0)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 59s</sub>
+
+### ✅ `bash`
+
+**Run timeout test again with fix applied**
+
+$ docker exec bugbash-06a04849 bash -c "cd /repo && python3 -m pytest tests/test_timeouts.py::test_write_timeout[trio] -xvs 2>&1 | tail -20"
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 1 item
+
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [39]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [39]
+
+
+============================== 1 passed in 0.24s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 3s</sub>
+
+### 💬 Copilot
+
+Both tests pass now. The earlier failure was a transient fluke. Let me run both together to confirm:
+
+---
+
+<sub>⏱️ 1m 4s</sub>
+
+### ✅ `bash`
+
+**Run both required tests**
+
+$ docker exec bugbash-06a04849 bash -c "cd /repo && python3 -m pytest tests/test_auth.py::test_digest_auth_rfc_2069 tests/test_timeouts.py::test_write_timeout[trio] -xvs 2>&1 | tail -10"
+
+<details>
+<summary>8 lines</summary>
+
+```
+collecting ... collected 2 items
+
+tests/test_auth.py::test_digest_auth_rfc_2069 PASSED
+tests/test_timeouts.py::test_write_timeout[trio] INFO:     Started server process [49]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+PASSEDINFO:     Shutting down
+INFO:     Finished server process [49]
+
+
+============================== 2 passed in 0.24s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 8s</sub>
+
+### 💬 Copilot
+
+Both tests pass. Here's the final patch:
+
+---
+
+<sub>⏱️ 1m 9s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__httpx__digest-auth-sha256-default__api-contract__c580b197_claude-sonnet-4.6__b9s14e2/repo && git diff
+
+<details>
+<summary>14 lines</summary>
+
+```diff
+diff --git a/httpx/_auth.py b/httpx/_auth.py
+index b1ff539..83ebc3a 100644
+--- a/httpx/_auth.py
++++ b/httpx/_auth.py
+@@ -199,8 +199,8 @@ class DigestAuth(Auth):
+         "SHA-512-SESS": hashlib.sha512,
+     }
+ 
+-    # RFC 7616 recommends SHA-256 over MD5 for improved security.
+-    DEFAULT_ALGORITHM = "SHA-256"
++    # RFC 2617 specifies MD5 as the default when no algorithm is stated.
++    DEFAULT_ALGORITHM = "MD5"
+ 
+     def __init__(self, username: str | bytes, password: str | bytes) -> None:
+         self._username = to_bytes(username)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 14s</sub>
+
+### 💬 Copilot
+
+**Root cause**: `DEFAULT_ALGORITHM` was changed to `"SHA-256"`, but RFC 2617 mandates `MD5` as the default when the server's challenge omits an `algorithm` field. Standard Apache digest auth servers don't include `algorithm`, so they expect MD5. Using SHA-256 as the fallback produced a different (longer) response value that servers rejected with 401.
+
+**Fix**: Revert `DEFAULT_ALGORITHM` back to `"MD5"` to comply with RFC 2617.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
