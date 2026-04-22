@@ -199,8 +199,9 @@ class DigestAuth(Auth):
         "SHA-512-SESS": hashlib.sha512,
     }
 
-    # RFC 7616 recommends SHA-256 over MD5 for improved security.
-    DEFAULT_ALGORITHM = "SHA-256"
+    # Digest auth falls back to MD5 when the server challenge omits an
+    # algorithm, which remains common for RFC 2069/2617 style deployments.
+    DEFAULT_ALGORITHM = "MD5"
 
     def __init__(self, username: str | bytes, password: str | bytes) -> None:
         self._username = to_bytes(username)
