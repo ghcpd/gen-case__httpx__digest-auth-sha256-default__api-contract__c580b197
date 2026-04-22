@@ -31,12 +31,22 @@ __all__ = ["ByteStream"]
 class ByteStream(AsyncByteStream, SyncByteStream):
     def __init__(self, stream: bytes) -> None:
         self._stream = stream
+        self._aiterator: AsyncIterator[bytes] | None = None
 
     def __iter__(self) -> Iterator[bytes]:
         yield self._stream
 
-    async def __aiter__(self) -> AsyncIterator[bytes]:
+    async def _aiter_stream(self) -> AsyncIterator[bytes]:
         yield self._stream
+
+    def __aiter__(self) -> AsyncIterator[bytes]:
+        self._aiterator = self._aiter_stream()
+        return self._aiterator
+
+    async def aclose(self) -> None:
+        if self._aiterator is not None:
+            await self._aiterator.aclose()
+            self._aiterator = None
 
 
 class IteratorByteStream(SyncByteStream):
@@ -71,8 +81,9 @@ class AsyncIteratorByteStream(AsyncByteStream):
         self._stream = stream
         self._is_stream_consumed = False
         self._is_generator = inspect.isasyncgen(stream)
+        self._aiterator: AsyncIterator[bytes] | None = None
 
-    async def __aiter__(self) -> AsyncIterator[bytes]:
+    async def _aiter_stream(self) -> AsyncIterator[bytes]:
         if self._is_stream_consumed and self._is_generator:
             raise StreamConsumed()
 
@@ -87,6 +98,15 @@ class AsyncIteratorByteStream(AsyncByteStream):
             # Otherwise iterate.
             async for part in self._stream:
                 yield part
+
+    def __aiter__(self) -> AsyncIterator[bytes]:
+        self._aiterator = self._aiter_stream()
+        return self._aiterator
+
+    async def aclose(self) -> None:
+        if self._aiterator is not None:
+            await self._aiterator.aclose()
+            self._aiterator = None
 
 
 class UnattachedStream(AsyncByteStream, SyncByteStream):
